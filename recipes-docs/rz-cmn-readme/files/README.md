@@ -161,13 +161,26 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
 │   │       ├── layer_override.json
 │   │       ├── files_to_add
 │   │       │   └── meta-rz-features
-│   │       │       ├── 0001-rzg2l-sbc-Bring-compat_alloc_user_space-back.patch
-│   │       │       └── 0004-rzg2l-sbc-Get-interrupt-number.patch
+│   │       │       ├── meta-rz-codecs
+│   │       │       │   ├── 0001-rzg2l-sbc-Bring-compat_alloc_user_space-back.patch
+│   │       │       │   ├── 0004-rzg2l-sbc-Get-interrupt-number.patch
+│   │       │       │   └── 0005-src-lkm-support-Linux-6.18-kernel-APIs.patch
+│   │       │       └── meta-rz-codecs-v2h
+│   │       │           ├── 0001-uvcs-v4.3.4.0-support-Linux-6.18-kernel-APIs.patch
+│   │       │           └── 0001-vspm-isu-support-RZV2H-at-run-time.patch
 │   │       ├── git_patch.json
 │   │       ├── jq-linux-amd64
 │   │       ├── patches
 │   │       │   ├── meta-rz-features
-│   │       │   │   └── 0001-support-codec-for-linux-6.10-and-yocto-styhead.patch
+│   │       │   │   ├── meta-rz-codecs
+│   │       │   │   │   ├── 0001-support-codec-for-linux-6.10-and-yocto-styhead.patch
+│   │       │   │   │   └── 0002-kernel-module-uvcs-drv-update-following-the-kernel-6.patch
+│   │       │   │   └── meta-rz-codecs-v2h
+│   │       │   │       ├── 0001-meta-rz-codecs-v2h-adapt-the-RZ-V2H-SDK-layer-to-sty.patch
+│   │       │   │       ├── 0002-meta-rz-codecs-v2h-install-the-RZ-V2H-codec-stack-in.patch
+│   │       │   │       ├── 0003-meta-rz-codecs-v2h-select-the-codec-stack-at-boot-ke.patch
+│   │       │   │       ├── 0004-meta-rz-codecs-v2h-add-RZ-V2H-ISU-support-to-the-sha.patch
+│   │       │   │       └── 0005-kernel-module-uvcs-drv-v2h-build-against-the-kernel-source-tree.patch
 │   │       │   ├── meta-summit-radio
 │   │       │   │   ├── 0001-rz-sbc-meta-summit-radio-Support-build-in-yocto-styh.patch
 │   │       │   │   └── 0002-rz-sbc-summit-radio-support-eSDK-build.patch
@@ -178,14 +191,16 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
 │   │       └── ubuntu
 │   │           ├── config
 │   │           │   ├── common
+│   │           │   │   ├── NetworkManager.conf
 │   │           │   │   ├── hostapd.conf
 │   │           │   │   ├── hostapd.service
 │   │           │   │   ├── moal.conf
+│   │           │   │   ├── network_interfaces.conf
 │   │           │   │   └── resolved.conf
 │   │           │   ├── ubuntu_core
-│   │           │   │   ├── audio-init-core.sh
-│   │           │   │   ├── network_interfaces.conf
-│   │           │   │   └── NetworkManager.conf
+│   │           │   │   └── audio-init-core.sh
+│   │           │   ├── ubuntu_gnome
+│   │           │   │   └── audio-init-gnome.sh
 │   │           │   └── ubuntu_lxde
 │   │           │       ├── audio-init-lxde.sh
 │   │           │       ├── connman-gtk.desktop
@@ -193,7 +208,6 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
 │   │           │       ├── force-xorg-display.service
 │   │           │       ├── interfaces
 │   │           │       ├── lightdm.conf
-│   │           │       ├── NetworkManager.conf
 │   │           │       ├── panel
 │   │           │       ├── rsyslog
 │   │           │       ├── ttyS0.conf
@@ -202,6 +216,8 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
 │   │           ├── config.ini
 │   │           ├── docs
 │   │           │   ├── ubuntu_core
+│   │           │   │   └── README.md
+│   │           │   ├── ubuntu_gnome
 │   │           │   │   └── README.md
 │   │           │   └── ubuntu_lxde
 │   │           │       ├── Pictures
@@ -236,20 +252,72 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
 │   │           │       │   ├── web.png
 │   │           │       │   └── wifi_0.png
 │   │           │       └── README.md
+│   │           ├── files_to_add
+│   │           │   ├── pvr
+│   │           │   │   ├── etc
+│   │           │   │   │   └── udev
+│   │           │   │   │       └── rules.d
+│   │           │   │   │           └── 70-dma-heap.rules
+│   │           │   │   └── usr
+│   │           │   │       ├── bin
+│   │           │   │       │   └── pvr-run
+│   │           │   │       └── lib
+│   │           │   │           └── aarch64-linux-gnu
+│   │           │   │               └── pvr
+│   │           │   │                   ├── WSEGL_LICENSE.txt
+│   │           │   │                   └── libpvrWAYLAND_WSEGL.so.3.1.1
+│   │           │   └── pvr-gnome
+│   │           │       ├── etc
+│   │           │       │   ├── chromium.d
+│   │           │       │   │   └── powervr-gpu
+│   │           │       │   └── modprobe.d
+│   │           │       │       └── pvrsrvkm-options.conf
+│   │           │       └── usr
+│   │           │           ├── lib
+│   │           │           │   ├── aarch64-linux-gnu
+│   │           │           │   │   └── pvr
+│   │           │           │   │       ├── LICENSE_NOTICE.txt
+│   │           │           │   │       ├── libpvr-gnome-shim.so
+│   │           │           │   │       └── librviz-nomsaa.so
+│   │           │           │   └── systemd
+│   │           │           │       └── user-environment-generators
+│   │           │           │           └── 90-pvr-gpu-env
+│   │           │           └── share
+│   │           │               └── pvr-gnome
+│   │           │                   ├── Xwayland-wrapper
+│   │           │                   ├── cheese-wrapper
+│   │           │                   ├── foxglove-wrapper
+│   │           │                   ├── gnome-shell-wrapper
+│   │           │                   ├── print-renderer-wrapper
+│   │           │                   ├── pvr-egl-wrapper
+│   │           │                   └── rviz2-wrapper
 │   │           ├── include
 │   │           │   ├── common
 │   │           │   │   ├── allow_empty_password.sh
 │   │           │   │   ├── create_wic.sh
 │   │           │   │   ├── install_gstreamer.sh
 │   │           │   │   ├── install_imdt_utils.sh
+│   │           │   │   ├── install_libcamera.sh
+│   │           │   │   ├── install_libpisp.sh
+│   │           │   │   ├── install_powervr_graphics.sh
+│   │           │   │   ├── install_pvr_userspace.sh
+│   │           │   │   ├── install_qos_userspace.sh
+│   │           │   │   ├── install_renesas_library.sh
+│   │           │   │   ├── install_v4h_pcie_firmware.sh
 │   │           │   │   ├── install_weston.sh
 │   │           │   │   ├── mount.sh
 │   │           │   │   ├── prepare_env_rootfs.sh
 │   │           │   │   ├── prepare_env.sh
 │   │           │   │   ├── prepare_ubuntu_base.sh
 │   │           │   │   ├── setup_conf.sh
+│   │           │   │   ├── setup_libdrm_pvr.sh
+│   │           │   │   ├── setup_wayland_pvr.sh
 │   │           │   │   └── yocto_working.sh
 │   │           │   ├── ubuntu_core
+│   │           │   │   ├── prepare_conf.sh
+│   │           │   │   ├── prepare_env.sh
+│   │           │   │   └── prepare_rootfs.sh
+│   │           │   ├── ubuntu_gnome
 │   │           │   │   ├── prepare_conf.sh
 │   │           │   │   ├── prepare_env.sh
 │   │           │   │   └── prepare_rootfs.sh
@@ -260,13 +328,21 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
 │   │           ├── README.md
 │   │           ├── script
 │   │           │   ├── common
+│   │           │   │   ├── apt_common_install.sh
 │   │           │   │   ├── dpkg-install-lock-fix.sh
 │   │           │   │   ├── enable_ping.sh
+│   │           │   │   ├── install-opencva.sh
+│   │           │   │   ├── install_graphics_v4h.sh
 │   │           │   │   └── setup_dns_and_time.sh
 │   │           │   ├── ubuntu_core
 │   │           │   │   ├── apt_install_base.sh
 │   │           │   │   ├── link_to_leagcy_iptables.sh
 │   │           │   │   └── set_root_password.sh
+│   │           │   ├── ubuntu_gnome
+│   │           │   │   ├── apt_install_base.sh
+│   │           │   │   ├── link_to_leagcy_iptables.sh
+│   │           │   │   ├── set_root_password.sh
+│   │           │   │   └── setup_gnome_pvr_chroot.sh
 │   │           │   └── ubuntu_lxde
 │   │           │       ├── apt_audio_video.sh
 │   │           │       ├── apt_blueman.sh
@@ -363,6 +439,7 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
     │   ├── renesas-quickboot-wayland.wic
     │   ├── ubuntu-core-image.wic.gz
     │   ├── ubuntu-lxde-image.wic.gz
+    │   ├── ubuntu-gnome-image.wic.gz
     │   ├── rootfs
     │   │   ├── core-image-bsp.tar.bz2
     │   │   ├── core-image-minimal.tar.bz2
@@ -373,6 +450,7 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
     │   │   ├── renesas-quickboot-cli.tar.bz2
     │   │   ├── renesas-quickboot-wayland.tar.bz2
     │   │   ├── ubuntu-lxde-image.tar.bz2
+    │   │   ├── ubuntu-gnome-image.tar.bz2
     │   │   └── ubuntu-core-image.tar.bz2
     │   ├── <board>-<version>-platform-settings.bin
     │   ├── <board>-<version>-platform-settings.srec
@@ -1687,6 +1765,47 @@ root@rz-cmn:~# gst-launch-1.0 playbin uri=file:///home/root/videos/renesas-bigid
 ```
 
 This will start an MP4 video and display it on the screen.
+
+#### 4.1.5.1. Hardware H.264 and H.265 Encode and Decode on RZ/V2H
+
+The RZ/V2H video codec is used through the OpenMAX GStreamer elements `omxh264enc`, `omxh265enc`, `omxh264dec` and `omxh265dec`. Use `NV12` as the raw format going into the encoder.
+
+> **Known limitation: use NV12, not I420, as encoder input.** The RZ/V2H hardware video encoder does not support the planar `I420` format. With `I420` the encoded output has green and magenta bands. The same pipeline with `NV12` has correct colours.
+
+Check the available video devices first:
+
+```
+root@rz-cmn:~# ls /dev/video*
+```
+
+**Encode a test pattern to MP4 (H.264, 1080p, 60 frames):**
+
+```
+root@rz-cmn:~# gst-launch-1.0 videotestsrc num-buffers=60 ! queue ! capsfilter caps="video/x-raw,format=NV12,width=1920,height=1080" ! videoconvert ! omxh264enc control-rate=1 target-bitrate=5000000 ! h264parse ! qtmux ! filesink location=/home/root/output.mp4
+```
+
+**Encode a test pattern to MP4 (H.265, 1080p, 60 frames):**
+
+```
+root@rz-cmn:~# gst-launch-1.0 videotestsrc num-buffers=60 ! queue ! capsfilter caps="video/x-raw,format=NV12,width=1920,height=1080" ! videoconvert ! omxh265enc control-rate=1 target-bitrate=5000000 ! h265parse ! qtmux ! filesink location=/home/root/output_h265.mp4
+```
+
+**Decode an MP4 and display it (needs Weston running):**
+
+```
+root@rz-cmn:~# gst-launch-1.0 filesrc location=/home/root/output.mp4 ! qtdemux ! h264parse ! omxh264dec ! waylandsink
+root@rz-cmn:~# gst-launch-1.0 filesrc location=/home/root/output_h265.mp4 ! qtdemux ! h265parse ! omxh265dec ! waylandsink
+```
+
+**Capture a USB camera (MJPEG) and encode to H.264.** Replace `/dev/video1` with the device found above:
+
+```
+root@rz-cmn:~# gst-launch-1.0 v4l2src device=/dev/video1 ! image/jpeg,width=640,height=480,framerate=30/1 ! jpegdec ! videoconvert ! video/x-raw,format=NV12 ! omxh264enc target-bitrate=2000000 control-rate=variable b-frames=0 periodicity-idr=3 ! h264parse ! qtmux ! filesink location=/home/root/camera.mp4
+```
+
+If a GStreamer element is reported as missing, `gst-inspect-1.0 <element>` shows whether the image includes it.
+
+> **Status:** the timings (about 1.0 s to encode 60 frames at 1080p and about 4.2 s to decode and display them, reported on an IM-DT board) and the NV12 result were reported by colleagues on RZ/V2H boards. They have not yet been run on the IMDT V2H SBC in this repository.
 
 #### 4.1.6. MIPI CSI-2 Cameras
 
@@ -3405,6 +3524,48 @@ localhost.example.com
 
 root@localhost:/home/root#
 ```
+
+#### 4.3.3. Accessing Supported Features in Ubuntu GNOME
+Ubuntu GNOME provides a full GNOME desktop environment running on Wayland with hardware-accelerated graphics. It is intended for desktop-oriented evaluation, GUI application development, demonstrations, and visualization workloads.
+
+To build the Ubuntu GNOME image:
+
+```bash
+IMAGE=ubuntu-gnome ./rz_builder.sh build
+```
+
+Ubuntu GNOME uses runtime GPU detection to select the appropriate graphics driver stack (PowerVR or Mesa Panfrost) depending on the board hardware. A single rootfs image works across all supported boards.
+
+##### 4.3.3.1. Graphics Performance by Board
+
+The following table summarizes measured `glmark2-es2-wayland` scores under standard test conditions (GNOME Wayland session, 1920x1080 HDMI, idle desktop).
+
+| Board | GPU / Driver | glmark2 Score | Notes |
+|-------|-------------|---------------|-------|
+| rcar-v4h-sbc | PowerVR GSX | ~800 | Highest measured graphics performance |
+| imdt-v2h-sbc | Mali G31 (Mesa Panfrost) | ~275 | Usable GNOME desktop performance |
+| rzv2h-evk | Mali G31 (Mesa Panfrost) | ~275 | Usable GNOME desktop performance |
+| rzv2h-rdk | Mali G31 (Mesa Panfrost) | ~275 | Similar to RZ/V2H EVK |
+| rzg2l-100 | Mali G31 (Mesa Panfrost) | ~67 | Functional but constrained |
+| rzg2l-evk | Mali G31 (Mesa Panfrost) | ~67 | Functional but constrained |
+| rzv2l-evk | Mali G31 (Mesa Panfrost) | ~67 | Functional but constrained |
+| rzg2l-sbc | Mali G31 (Mesa Panfrost) | ~55 | Swap recommended |
+
+##### 4.3.3.2. Image Selection Matrix
+
+| Board | Ubuntu GNOME | Ubuntu LXDE | Ubuntu Core |
+|-------|-------------|-------------|-------------|
+| rcar-v4h-sbc | Recommended | Suitable lighter alternative | Suitable for headless inference and service workloads |
+| imdt-v2h-sbc | Recommended | Suitable lighter alternative | Suitable for headless workloads |
+| rzv2h-evk | Recommended | Suitable lighter alternative | Suitable for headless workloads |
+| rzv2h-rdk | Recommended | Suitable lighter alternative | Suitable for headless workloads |
+| rzg2l-100 | Usable with limitations | Recommended for desktop use | Recommended for headless or production-focused use |
+| rzg2l-evk | Usable with limitations | Recommended for desktop use | Recommended for headless or production-focused use |
+| rzv2l-evk | Usable with limitations | Recommended for desktop use | Recommended for headless or production-focused use |
+| rzg2l-sbc | Usable with limitations; swap recommended | Recommended for desktop use | Recommended for headless or production-focused use |
+
+For detailed information including swap configuration and decision guidance, refer to the [Ubuntu GNOME documentation](https://github.com/Renesas-SST/rz-build-scripts/blob/styhead/rz-cmn/rz-cmn-srp/ubuntu/docs/ubuntu_gnome/README.md).
+
 ### 4.4. Sparrow-Hawk (R-Car V4H SBC) Yocto Features
 
 The Sparrow-Hawk is a single-board computer based on the Renesas R-Car V4H SoC (R8A779G3), made by Retronix. This section describes the hardware of the board and how to use the interfaces that are tested on the Yocto images. Interfaces that are not described here are not tested in this release. Board page: [Sparrow Hawk](https://rcar-community.github.io/Sparrow-Hawk/index.html).
