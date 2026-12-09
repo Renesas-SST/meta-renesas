@@ -3405,6 +3405,266 @@ localhost.example.com
 
 root@localhost:/home/root#
 ```
+### 4.4. Sparrow-Hawk (R-Car V4H SBC) Yocto Features
+
+The Sparrow-Hawk is a single-board computer based on the Renesas R-Car V4H SoC (R8A779G3), made by Retronix. This section describes the hardware of the board and how to use the interfaces that are tested on the Yocto images. Interfaces that are not described here are not tested in this release. Board page: [Sparrow Hawk](https://rcar-community.github.io/Sparrow-Hawk/index.html).
+
+#### 4.4.1. Hardware Overview
+
+| Function        | Connector    | Specification                                  |
+| --------------- | ------------ | ---------------------------------------------- |
+| CPU             | -            | 4x Arm Cortex-A76, 3x Arm Cortex-R52           |
+| GPU             | -            | IMG A-Series AXM-8-256                         |
+| DRAM            | -            | 8 GB or 16 GB LPDDR5                           |
+| Flash memory    | -            | 64 MB QSPI                                     |
+| Camera          | J1, J2       | 2x MIPI CSI-2 (4 lanes each)                   |
+| Display         | CN6, J4      | 1x DisplayPort, 1x MIPI DSI                    |
+| Ethernet        | CN2          | 1 port, 1 Gbps (AVB)                           |
+| Debug serial    | CN4          | 2 ports                                        |
+| Audio           | CONN3, CONN4 | Audio in/out (CONN4) and audio in (CONN3)      |
+| PCIe            | CN5          | 1x M.2 Key-M, 2 lanes (PCIe 4.0)               |
+| USB 3.0         | USB4 to USB6 | 2x Type-A, 2x Type-C                           |
+| CAN-FD          | CONN2        | 2 ports                                        |
+| PWM             | J3           | 1 port (fan)                                   |
+| JTAG            | CN3          | 1 port                                         |
+| Removable media | CN1          | 1x microSD                                     |
+| Expansion       | CN7          | Raspberry Pi 40-pin GPIO header                |
+| Power           | USB1         | USB Power Delivery input, 20 V                 |
+| Buttons         | SW1, SW3     | Power button (SW1), reset button (SW3)         |
+| Mode switch     | SW2          | DIP switch (see sections 8.1.6 and 8.2.6)      |
+
+**Note**:
+
+- The secure boot feature of the R-Car V4H cannot be used on this board (hardware specification).
+- Cameras connect through MIPI CSI-2 only; automotive cameras such as GMSL cameras cannot be connected.
+- The USB Type-C ports do not support DP-alt mode. Use the DisplayPort connector (CN6) or the DSI connector (J4) for a display.
+- Use only a USB Power Delivery supply that provides 20 V and at least 65 W. Other supplies can damage the board.
+- Install the fan before use and do not touch the R-Car V4H directly.
+
+#### 4.4.2. USB 3.0
+
+The board has two USB Type-A and two USB Type-C ports (USB 3.0). To check that the USB controllers are registered, run the following commands:
+
+```
+root@rz-cmn:~# dmesg | grep -i usbcore
+```
+
+The output contains the `usbcore: registered new ... driver` lines. List the USB root hubs and the attached devices:
+
+```
+root@rz-cmn:~# lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0951:1666 Kingston Technology DataTraveler 100 G3/G4/SE9 G2/50 Kyson
+```
+
+The USB 2.0 root hub (bus 001) and the USB 3.0 root hub (bus 002) are listed. In the example, a USB 3.0 mass storage device is connected to the board and is listed as device 002 of bus 002.
+
+#### 4.4.3. MIPI CSI-2 Camera
+
+The board has two MIPI CSI-2 connectors, J1 and J2 (4 lanes each). The Raspberry Pi Camera V2 (IMX219) and the Raspberry Pi Camera V3 (IMX708) are tested, and the cameras are used through libcamera (the `cam` tool and the GStreamer element `libcamerasrc`).
+
+**Enable the camera overlay**
+
+Edit `uEnv.txt` of the boot partition, enable the overlay of the connector and sensor that you use, and reboot the board. For example, for a Pi Camera V2 (IMX219) on J1 and a Pi Camera V3 (IMX708) on J2:
+
+```
+enable_overlay_csi_j1_imx219=1
+enable_overlay_csi_j2_imx708=1
+```
+
+The overlay files are installed in `dtb/renesas/overlays/` of the boot partition, for example `sparrow-hawk-1.0-cru-csi-j1-imx219.dtbo`. U-Boot prints `WARN: missing overlay` if a file that is requested is not found there. With an older U-Boot that does not recognize an `enable_overlay_*` flag, list the overlay file in `fdt_extra_overlays` instead (for example `fdt_extra_overlays=sparrow-hawk-1.0-cru-csi-j1-imx708.dtbo`).
+
+> **Note**:
+>
+> - Enable only the overlay of a connector that has a camera fitted. With the overlay of an empty connector enabled, the sensor fails to probe, the video input driver (`rcar-vin`) does not register, no `/dev/media*` device is created and `cam -l` lists no camera.
+> - Do not apply the same overlay twice, for example with both an `enable_overlay_*` flag and `fdt_extra_overlays`.
+> - The overlays for the IMX708 are only available in images and U-Boot versions that provide them. Check that the file for your connector exists in `dtb/renesas/overlays/` before you enable it.
+
+**Check that the cameras are found**
+
+```
+root@rz-cmn:~# cam -l
+1: External camera 'imx219' (/base/soc/i2c@e6508000/cam@10)
+2: External camera 'imx708' (/base/soc/i2c@e6510000/sensor@1a)
+root@rz-cmn:~# ls -l /dev/media0 /dev/video*
+```
+
+The numeric order of the cameras can change between boots. The camera name in quotes (`imx219` or `imx708`) is the name that is used with `v4l2-init.sh`.
+
+**Display the camera on Weston**
+
+Run the following commands from the Weston console of the board (over SSH, `v4l2-init.sh` looks for the active Weston socket; export `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY` if none is found):
+
+```
+root@rz-cmn:~# /home/root/v4l2-init.sh --camera imx219 --width 1920 --height 1080 --stream --sink wayland
+root@rz-cmn:~# /home/root/v4l2-init.sh --camera imx708 --width 1920 --height 1080 --stream --sink wayland
+```
+
+`Pipeline is PLAYING` is printed and the camera video is shown on the screen. The IMX708 is captured in its native 2304x1296 mode and the script scales it to 1920x1080.
+
+**Test the frame delivery without a display**
+
+This test can also be run over SSH. It receives 5 frames and ends with `Got EOS` and exit code 0:
+
+```
+root@rz-cmn:~# /home/root/v4l2-init.sh --camera imx708 --stream --sink fakesink --frames 5
+```
+
+> **Note**:
+>
+> - Only one program can use a camera at a time; a second process fails with `Failed to acquire camera: Device or resource busy`.
+> - Do not read the `/dev/video*` nodes directly with `v4l2src`: the VIN node carries raw Bayer data and libcamera performs ISP/debayering in user space, so use `v4l2-init.sh`, `cam`, or `libcamerasrc`.
+
+#### 4.4.4. UART
+
+**Debug serial console**
+
+The board has two debug serial ports on the micro-B connector CN4. Channel A (HSCIF0) is the main one and shows up as the lower-numbered serial device on the host. Channel B (HSCIF1) is the second port. The baud rate depends on the stage:
+
+| Stage                                   | Baud rate |
+| --------------------------------------- | --------- |
+| Flash Writer (HSCIF download mode)      | 921600    |
+| U-Boot console (universal flash script) | 115200    |
+
+**HSCIF ports in Linux**
+
+```
+root@rz-cmn:~# dmesg | grep ttySC
+[    0.942001] e6540000.serial: ttySC0 at MMIO 0xe6540000 (irq = 24, base_baud = 0) is a hscif
+[    2.465485] e6550000.serial: ttySC1 at MMIO 0xe6550000 (irq = 25, base_baud = 0) is a hscif
+[    2.475496] e66a0000.serial: ttySC2 at MMIO 0xe66a0000 (irq = 26, base_baud = 0) is a hscif
+```
+
+**UART on the 40-pin header**
+
+The 40-pin header CN7 has the UART signals on pin 8 (UART TX) and pin 10 (UART RX). In the Linux image this UART is `ttySC2`. To test it, connect pin 8 and pin 10 with a jumper wire (loopback) and run the following commands:
+
+```
+root@rz-cmn:~# stty -F /dev/ttySC2 -echo
+root@rz-cmn:~# cat /dev/ttySC2 &
+root@rz-cmn:~# echo Hello > /dev/ttySC2 && sleep 1
+Hello
+```
+
+The string that is sent out of `ttySC2` is read back through the loopback.
+
+#### 4.4.5. I2C
+
+The 40-pin header CN7 provides the I2C buses I2C3 (pin 3 SDA, pin 5 SCL) and I2C4 (pin 27 SDA, pin 28 SCL). In Linux they are the bus numbers 3 and 4. To check that the I2C driver is probed, run:
+
+```
+root@rz-cmn:~# dmesg | grep i2c-rcar
+[    2.693844] i2c-rcar e6500000.i2c: probed
+[    2.700612] i2c-rcar e66d0000.i2c: probed
+[    2.705743] i2c-rcar e66d8000.i2c: probed
+```
+
+Scan the buses 3 and 4 for devices:
+
+```
+root@rz-cmn:~# i2cdetect -y -r 3
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+10: -- -- -- -- -- -- -- -- -- -- 1a -- -- -- -- --
+root@rz-cmn:~# i2cdetect -y -r 4
+50: 50 -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+```
+
+A device at address 0x1a answers on bus 3 and a device at address 0x50 answers on bus 4. Devices that you connect to the header are listed in the same way. (Only the lines with a device are shown above.)
+
+#### 4.4.6. CAN
+
+The 6-pin connector CONN2 provides two CAN-FD channels. They are registered as `can0` and `can1`. To check that the CAN driver is probed, run:
+
+```
+root@rz-cmn:~# dmesg | grep rcar_canfd
+[    2.539916] rcar_canfd e6660000.can: can_clk rate is 40000000
+[    2.546688] rcar_canfd e6660000.can: device registered (channel 3)
+[    2.552935] rcar_canfd e6660000.can: can_clk rate is 40000000
+[    2.559425] rcar_canfd e6660000.can: device registered (channel 4)
+[    2.565635] rcar_canfd e6660000.can: global operational state (ext clk, fd mode)
+```
+
+To test the two channels against each other, make a loopback on CONN2: connect pin 1 (CAN1L) to pin 2 (CAN0L), and pin 5 (CAN1H) to pin 6 (CAN0H). Then bring both channels up in CAN-FD mode with 1 Mbit/s for the arbitration phase and 5 Mbit/s for the data phase:
+
+```
+root@rz-cmn:~# ip link set can0 up type can restart-ms 100 bitrate 1000000 dbitrate 5000000 fd on
+root@rz-cmn:~# ip link set can1 up type can restart-ms 100 bitrate 1000000 dbitrate 5000000 fd on
+root@rz-cmn:~# ip -d link show can0
+3: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 72 qdisc pfifo_fast state UP mode DEFAULT group default qlen 10
+    link/can  promiscuity 0  allmulti 0 minmtu 72 maxmtu 72
+    can <FD,TDC-AUTO> state ERROR-ACTIVE (berr-counter tx 0 rx 0) restart-ms 100
+      bitrate 1000000 sample-point 0.750
+      dbitrate 5000000 dsample-point 0.750
+```
+
+Send 16 CAN-FD frames from `can1` to `can0`. For the other direction, swap the two channel names:
+
+```
+root@rz-cmn:~# candump can0 -n 16 &
+root@rz-cmn:~# cangen can1 -I i -L i -D i -f -n 16
+  can0  000  [01]  00
+  can0  00F  [64]  0F 00 00 00 00 00 00 00 ... 00
+```
+
+All 16 frames are received, up to the 64-byte CAN-FD payload (the output above shows the first and the last frame).
+
+#### 4.4.7. GPIO
+
+The 40-pin header CN7 follows the Raspberry Pi pin layout. GP2_12 is on pin 11. To check that the GPIO controllers are available, run:
+
+```
+root@rz-cmn:~# gpiodetect
+```
+
+The list contains `gpiochip2`. The example application toggles GP2_12 every second. Connect an LED (with a series resistor, to protect the LED) or an oscilloscope to pin 11, and run:
+
+```
+root@rz-cmn:~# python3 /usr/bin/example-apps/toggle_gpio_GP2_12.py
+Toggle GP2_12 every 1sec
+  If you want to exit this application, please use CTRL+C
+Current Status is ACTIVE
+```
+
+Press CTRL+C to exit the application. The GPIO status is printed on the console while it runs.
+
+#### 4.4.8. Thermal Sensor
+
+The R-Car V4H has four thermal sensors. To check that the thermal driver is probed, run:
+
+```
+root@rz-cmn:~# dmesg | grep thermal
+[    2.809255] rcar_gen3_thermal e6198000.thermal: Sensor 0: Loaded
+[    2.818966] rcar_gen3_thermal e6198000.thermal: Sensor 1: Loaded
+[    2.828999] rcar_gen3_thermal e6198000.thermal: Sensor 2: Loaded
+[    2.838829] rcar_gen3_thermal e6198000.thermal: Sensor 3: Loaded
+```
+
+Read the temperature of every thermal zone:
+
+```
+root@rz-cmn:~# cat /sys/class/thermal/thermal_zone*/temp
+```
+
+Each zone reports its temperature in milli-degrees Celsius. For example, 42000 is 42.0 degC.
+
+#### 4.4.9. NVMe M.2 SSD
+
+The M.2 Key-M connector CN5 (PCIe, 2 lanes) supports an NVMe M.2 SSD. Insert the SSD before you power on the board. A SATA M.2 SSD is not supported. To check that the PCIe link is up and the SSD is found, run:
+
+```
+root@rz-cmn:~# dmesg | grep -i "link up"
+root@rz-cmn:~# dmesg | grep nvme
+[   13.891471] nvme nvme0: pci function 0001:01:00.0
+[   13.891512] nvme 0001:01:00.0: enabling device (0000 -> 0002)
+[   13.919141] nvme nvme0: allocated 8 MiB host memory buffer (2 segments).
+[   13.925715] nvme nvme0: 4/0/0 default/read/poll queues
+```
+
+The first command prints a line such as `e65d0000.pcie: PCIe Gen<N> x<M> link up` for the PCIe root complex.
+
+> **Note**: Creating a file system on the SSD erases the data on it. Use a partition or free space that holds no data that you need.
+
 ## 5. Network Boot and TFTP
 
 This section outlines the process for network booting using TFTP (Trivial File Transfer Protocol). It includes configuration steps and commands necessary for a successful setup.
