@@ -1,4 +1,4 @@
-# Renesas RZ Common System
+# Renesas RZ and R-Car V4H Common System
 
 This guide provides a quick startup for all supported boards in the current release. This README describes the current development status, how to build images, and how to set up the environment for the following boards:
 
@@ -9,10 +9,11 @@ This guide provides a quick startup for all supported boards in the current rele
 - [RZV2H-EVK](https://www.renesas.com/en/design-resources/boards-kits/rz-v2h-evk?srsltid=AfmBOooL-eoj5j3zum-HIL5v0JE9SROaKosWHYCOHfvySpJ4g39N9R_V)
 - [RZV2H-RDK](https://www.renesas.com/en/design-resources/boards-kits/ws125-v2hrdkrefz)
 - [IMDT V2H-SBC](https://www.renesas.com/en/products/microcontrollers-microprocessors/rz-mpus/rz-partner-solutions/imdt-v2-sbc)
+- [Sparrow-Hawk (R-Car V4H SBC)](https://www.renesas.com/en/design-resources/partners/retronix/sparrow-hawk-r-car-v4h-high-performance-ai-single-board-computer-sbc)
 
 ## 1. Overview
 
-This release targets the Renesas RZ/G2L, RZ/V2L, and RZ/V2H development products. It provides a comprehensive Linux BSP (Board Support Package) with various features and tools for developing embedded applications on the supported Renesas boards.
+This release targets the Renesas RZ/G2L, RZ/V2L, and RZ/V2H development products and the R-Car V4H Sparrow-Hawk SBC. The R-Car V4H is not an RZ product: the Sparrow-Hawk (R-Car V4H SBC) uses the same `rz-cmn` Yocto image but a different boot and flash flow (see section 3.3.2). It provides a comprehensive Linux BSP (Board Support Package) with various features and tools for developing embedded applications on the supported Renesas boards.
 
 **Key Features (Common to most boards unless specified):**
 
@@ -694,6 +695,8 @@ This package contains the following firmware components.
 | Board Identification   | `<board>-platform-settings.bin`                    | —           | Stores platform settings (model IDs, revisions, memory locations, image sizes) so firmware/bootloaders can identify hardware and locate boot components efficiently during startup or flashing.       |
 
 > **Note**: A prebuilt FIP is **not** shipped. The flashing script builds a valid FIP at flash time from `bl31-rz-cmn.bin`, `u-boot-nodtb-rz-cmn.bin`, and `<board>.dtb`. It also merges `bl2-rz-cmn.bin` with `<board>.dtb` to create the BL2 image flashed to the boot sector.
+>
+> For **Sparrow-Hawk (R-Car V4H SBC)**, the bootloader uses SPL (`spl_bp_<board>.bin`), a board-specific U-Boot FIT (`u-boot_<board>.itb`), and PCIe PHY firmware (`rcar_gen4_pcie.bin`) instead of BL2 and FIP (see sections 3.3.1 and 3.3.2).
 
 ### 3.2. Prerequisites:
 
@@ -891,10 +894,13 @@ host/tools/
 
 | Key                    | Description                                            | Allowed / Example Values        |
 | ---------------------- | ------------------------------------------------------ | ------------------------------- |
-| `soc`                  | SoC/MPU family identifier                              | `g2l`, `v2l`, `v2h`             |
+| `soc`                  | SoC/MPU family identifier                              | `g2l`, `v2l`, `v2h`, `v4h`      |
 | `bl2`                  | BL2 (stage 2) image containing FCONF device tree       | `bl2_bp_<board>.srec`           |
+| `spl`                  | SPL image (SA0 header + SPL); V4H only, replaces `bl2` | `spl_bp_<board>.bin`            |
 | `board_identification` | Board‑info binary from `binmake` (not the JSON source) | `<board>-platform-settings.bin` |
 | `fip`                  | FIP image containing BL31 and U‑Boot nodtb+DTB         | `fip_<board>.srec`              |
+| `uboot_fit`            | U-Boot FIT built at flash time (V4H only)              | `u-boot_<board>.itb`            |
+| `pcie_fw`              | PCIe PHY firmware (V4H only)                           | `rcar_gen4_pcie.bin`            |
 | `atf_fdts`             | FCONF DTB(s) for BL2                                   | `<board>.dtb`                   |
 | `uboot_dtb`            | U‑Boot device tree blob                                | `<board>.dtb`                   |
 | `flash_writer`         | Flash Writer binary for low‑level programming          | `Flash_Writer_SCIF_<board>.mot` |
@@ -936,6 +942,23 @@ Example of a sample board configuration in JSON:
 }
 ```
 
+Example of a `v4h` board configuration (Sparrow-Hawk), which uses `spl`, `uboot_fit` and `pcie_fw` instead of `bl2` and `fip` and has no `atf_fdts`:
+
+```json
+"sparrow-hawk": {
+    "soc": "v4h",
+    "spl": "spl_bp_sparrow-hawk.bin",
+    "uboot_fit": "u-boot_sparrow-hawk.itb",
+    "pcie_fw": "rcar_gen4_pcie.bin",
+    "board_identification": "sparrow-hawk-platform-settings.bin",
+    "uboot_dtb": "sparrow-hawk.dtb",
+    "flash_writer": "Flash_Writer_SCIF_sparrow-hawk.mot",
+    "ipl_flash_method": "xspi",
+    "rootfs": "core-image-minimal.wic",
+    "rootfs_flash_method": "udp"
+}
+```
+
 This table below lists the available options (and sensible defaults) for `ipl_flash_method` and `rootfs_flash_method` per board.
 
 | Board            | SoC | `ipl_flash_method` (options) | Default | `rootfs_flash_method` (options) | Default |
@@ -947,6 +970,7 @@ This table below lists the available options (and sensible defaults) for `ipl_fl
 | **rzv2h-evk**    | v2h | `xspi`, `esd`                | `xspi`  | `udp`, `otg`                    | `otg`   |
 | **rzv2h-rdk**    | v2h | `xspi`                       | `xspi`  | `udp`                           | `udp`   |
 | **imdt-v2h-sbc** | v2h | `xspi`                       | `xspi`  | `udp`, `otg`                    | `otg`   |
+| **sparrow-hawk** | v4h | `xspi`                       | `xspi`  | `udp`                           | `udp`   |
 
 **Notes:**
 - *IPL flash method*: `emmc` for `rzv2h-evk` is **not supported yet**.
@@ -1054,6 +1078,8 @@ Refer to the [Basic Usage](#basic-usage) section for commands to run the tool.
     This board does not provide a dedicated **RESET** button. To restart the board or apply a boot mode change, you must power-cycle it by unplugging and reconnecting the power adapter. Because the USB serial interface is powered from the same source, the USB device disconnects during power-cycle and the serial port disappears from the host PC. When power-cycling the board, keep the USB cable connected to the same USB port on the host PC to avoid enumeration or reconnection issues.
   - **IMDT V2H-SBC**
     This board provides a **RESET** button. You can reset the board without removing power, and the USB connection and serial port typically remain available.
+  - **Sparrow-Hawk (R-Car V4H SBC)**
+    This board provides a **RESET** button (SW3). You can reset the board without removing power, and the USB connection and serial port typically remain available. Its Flash Writer runs at 921600 baud from power-on (there is no `SUP` speed-up step).
 - Rootfs flash (UDP Fastboot): U-Boot fastboot-udp uses a single active Ethernet MAC per board. If multiple RJ45/PHY ports exist, only one is active (depending on board support). The script automatically selects the appropriate Ethernet port based on board configuration in `boards_flash_config.toml`. For boards with multiple available ports, the script will prompt you to select which port to use.
 
   | Board        | Ethernet port(s) used |
@@ -1065,6 +1091,7 @@ Refer to the [Basic Usage](#basic-usage) section for commands to run the tool.
   | rzv2h-evk    | 0, 1                  |
   | rzv2h-rdk    | 0                     |
   | imdt-v2h-sbc | 0, 1                  |
+  | sparrow-hawk | 0                     |
 
 Both fastboot-otg and fastboot-udp write to U-Boot's current MMC device (typically mmc0). Depending on board and revision, mmc0 may point to the SD card or eMMC.
 
@@ -1078,6 +1105,60 @@ Both fastboot-otg and fastboot-udp write to U-Boot's current MMC device (typical
 | RZ/V2H-EVK (Rev 2 – SD & eMMC)  | UDP, OTG        | eMMC                                            | N/A (single device)                |
 | RZ/V2H-RDK                      | UDP             | SD card                                         | N/A (single device)                |
 | IMDT V2H-SBC                    | UDP, OTG        | eMMC                                            | N/A (single device)                |
+| Sparrow-Hawk (R-Car V4H SBC)    | UDP             | SD card                                         | N/A (single device)                |
+
+##### R-Car V4H (Sparrow-Hawk) Flashing Flow
+
+The Sparrow-Hawk (R-Car V4H, R8A779G3) shares the same `universal_flash.py` entry point and board-selection flow as the boards above, but its **IPL image set and serial protocol are different**. `BootloaderFlash` uses the 921600-baud Flash Writer/XLS3 path; the V4H ULoad path instead uses an already-booted U-Boot console at 115200 baud and files staged on the SD card's FAT32 partition 1.
+
+Key differences from the RZ/G2L, RZ/V2L, and RZ/V2H flow:
+
+1. **Different image set** — no BL2/TF-A FIP pair. Instead: **SPL** (SA0 header + SPL binary), a board-specific **U-Boot FIT** (`u-boot_sparrow-hawk.itb`), and a **PCIe PHY firmware** blob (`rcar_gen4_pcie.bin`).
+2. **Board-specific FIT composition** — Yocto exports common `u-boot-nodtb-rz-cmn.bin` plus each board's U-Boot DTB. At flash time, `firmware_compile.py` runs `mkimage` to package only the selected board DTB into `u-boot_<board>.itb`. This follows the same per-board final-artifact model used by the RZ boards and avoids coupling a pre-built multi-board FIT to the U-Boot recipe.
+3. **Different serial protocol** — `XLS3` (raw binary, chunked in 128KB blocks) instead of `XLS2` (SREC, single upload). This board's Flash Writer has an unreliable SREC→SPI address mapping for large images, so binary chunked mode is used instead, matching the vendor reference flashing tool's behavior.
+4. **Different Flash Writer behavior** — boots directly at 921600 baud (the `SUP` speed-up command is not supported — it returns `command not found`) and has no `XCS` full-chip erase step (same as `rzv2h-evk`/`rzv2h-rdk`).
+
+It is normal to see many `XLS3` lines during a Sparrow-Hawk flash: each line writes one 128 KiB piece of an image, not a retry of the whole image. Every entry must report `complete!`.
+
+```mermaid
+flowchart TD
+  classDef default fill:#f0f4f8,stroke:#333,stroke-width:1px,font-size:14px
+  classDef decision fill:#fef6e4,stroke:#c89b3c,stroke-width:2px,font-weight:bold
+  classDef action fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+  classDef v4h fill:#fde2e2,stroke:#dc2626,stroke-width:2px
+  classDef terminal fill:#d1fae5,stroke:#10b981,stroke-width:2px,font-weight:bold
+
+  A[Start: universal_flash.py]:::terminal --> B[Select board: sparrow-hawk]:::action
+  B --> C[Select serial port]:::action
+  C --> D["Baud rate forced to 921600\n(default for other boards is 115200)"]:::v4h
+  D --> E{"Write IPL?"}:::decision
+  E -->|No| Z1[Skip to RootFS step]:::action
+  E -->|Yes| F{"IPL method"}:::decision
+  F -->|BootloaderFlash| G["soc == v4h:\nskip bpgen/fiptool; build board FIT\nfrom U-Boot nodtb + selected DTB"]:::v4h
+  F -->|ULoadFlash| U0["Normal boot -> U-Boot console at 115200\npre-check SPL/FIT/BID/PCIe on SD card FAT32 partition 1"]:::v4h
+
+  G --> H[Write IPL by BootloaderFlash]:::action
+  H --> I["Board RESET or power-cycle into SCIF download mode\nwait for 'Load Program to RT-SRAM'"]:::v4h
+  I --> J[Upload Flash Writer image]:::action
+  J --> K["Flash Writer ready at 921600\n(SUP command skipped - unsupported)"]:::v4h
+  K --> L["XCS full-chip erase SKIPPED\n(same as rzv2h-evk/rzv2h-rdk)"]:::v4h
+
+  L --> M["XLS3 chunked write: SPL (SA0+SPL)\n128KB chunks"]:::v4h
+  M --> N["XLS3 chunked write: U-Boot FIT\n(u-boot_sparrow-hawk.itb)"]:::v4h
+  N --> P[XLS3 chunked write: PCIe PHY firmware]:::v4h
+  P --> Q[XLS3 write: Board Identification]:::action
+  Q --> R[Close serial port]:::action
+  U0 --> V0["Validate payload sizes; erase xSPI 0x000000-0x30ffff"]:::v4h
+  V0 --> W0["sf write SPL@0x0, FIT@0x80000, BID@0x2c0000, PCIe@0x300000"]:::v4h
+  W0 --> R
+  R --> S{"Write RootFS?"}:::decision
+  Z1 --> S
+
+  S -->|Yes| T["Fastboot UDP over Ethernet port 0\n(single port configured - no prompt)\nwrite RootFS to SD card"]:::v4h
+  T --> U1[RESET or power-cycle to normal boot mode]:::action
+  S -->|No| U1
+  U1 --> V1[Board autoboots to Linux]:::terminal
+```
 
 ---
 
@@ -1134,9 +1215,9 @@ Refer to the `Readme.md` file in that folder for detailed instructions.
 
 ## 4. Accessing Supported Features 
 
-### 4.1. Common Features for All Supported RZ/V2L, RZ/G2L, and RZ/V2H Boards
+### 4.1. Common Features for the Supported RZ/V2L, RZ/G2L, RZ/V2H, and R-Car V4H Boards
 
-This section describes features generally supported across Renesas RZ/G2L and RZ/V2L series and RZ/V2H boards. Specific peripheral availability may depend on the board design will introduce later.
+This section describes features generally supported across Renesas RZ/G2L and RZ/V2L series and RZ/V2H boards. Specific peripheral availability may depend on the board design will introduce later. The R-Car V4H Sparrow-Hawk (R-Car V4H SBC) is covered only where a sub-section names it; its hardware and tested features are described in section 4.4.
 
 #### 4.1.1. U-Boot Environment
 
@@ -1156,17 +1237,21 @@ Sample `rzg2l-sbc` device tree overlay list:
 - `rzg2l-sbc-1.0-dsi.dtbo`
 - `rzg2l-sbc-1.0-ov5640.dtbo`
 
-| Config                        | Description                                       | Value if set | To be loading                                                             | Board supported          |
-| ----------------------------- | ------------------------------------------------- | ------------ | ------------------------------------------------------------------------- | ------------------------ |
-| `enable_overlay_i2c`          | Enable external I2C bus on expansion header       | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-ext-i2c.dtbo          | RZ/G2L-SBC               |
-| `enable_overlay_spi`          | Enable external SPI bus on expansion header       | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-ext-spi.dtbo          | RZ/G2L-SBC, RZ/V2H-RDK   |
-| `enable_overlay_can`          | Enable CAN controller and pin mux                 | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-can.dtbo              | RZ/G2L-SBC, RZ/V2H-RDK   |
-| `enable_overlay_dsi`          | Enable MIPI-DSI display interface                 | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-dsi.dtbo              | RZ/G2L-SBC, IMDT-V2H-SBC |
-| `enable_overlay_audio_codec`  | Enable on-board analog audio codec                | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-audio_codec.dtbo      | RZ/V2H-RDK               |
-| `enable_overlay_csi_ov5640`   | Enable MIPI-CSI camera module OV5640              | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-ov5640.dtbo           | RZ/G2L-SBC               |
-| `enable_overlay_csi_ov5645`   | Enable MIPI-CSI camera module OV5645              | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi-ov5645.dtbo   | RZ/G2L-EVK, RZ/V2L-EVK   |
-| `enable_overlay_csi22_ar1335` | Enable MIPI-CSI2 AR1335 camera on slot 3 (CSI2-2) | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi22-ar1335.dtbo | IMDT-V2H-SBC             |
-| `enable_overlay_csi23_ar1335` | Enable MIPI-CSI2 AR1335 camera on slot 4 (CSI2-3) | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi23-ar1335.dtbo | IMDT-V2H-SBC             |
+| Config                        | Description                                        | Value if set | To be loading                                                             | Board supported             |
+| ----------------------------- | -------------------------------------------------- | ------------ | ------------------------------------------------------------------------- | --------------------------- |
+| `enable_overlay_i2c`          | Enable external I2C bus on expansion header        | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-ext-i2c.dtbo          | RZ/G2L-SBC                  |
+| `enable_overlay_spi`          | Enable external SPI bus on expansion header        | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-ext-spi.dtbo          | RZ/G2L-SBC, RZ/V2H-RDK      |
+| `enable_overlay_can`          | Enable CAN controller and pin mux                  | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-can.dtbo              | RZ/G2L-SBC, RZ/V2H-RDK      |
+| `enable_overlay_dsi`          | Enable MIPI-DSI display interface                  | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-dsi.dtbo              | RZ/G2L-SBC, IMDT-V2H-SBC    |
+| `enable_overlay_audio_codec`  | Enable on-board analog audio codec                 | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-audio_codec.dtbo      | RZ/V2H-RDK                  |
+| `enable_overlay_csi_ov5640`   | Enable MIPI-CSI camera module OV5640               | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-ov5640.dtbo           | RZ/G2L-SBC                  |
+| `enable_overlay_csi_ov5645`   | Enable MIPI-CSI camera module OV5645               | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi-ov5645.dtbo   | RZ/G2L-EVK, RZ/V2L-EVK      |
+| `enable_overlay_csi22_ar1335` | Enable MIPI-CSI2 AR1335 camera on slot 3 (CSI2-2)  | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi22-ar1335.dtbo | IMDT-V2H-SBC                |
+| `enable_overlay_csi23_ar1335` | Enable MIPI-CSI2 AR1335 camera on slot 4 (CSI2-3)  | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi23-ar1335.dtbo | IMDT-V2H-SBC                |
+| `enable_overlay_csi_j1_imx219` | Enable MIPI-CSI2 IMX219 camera on connector J1    | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi-j1-imx219.dtbo | Sparrow-Hawk (R-Car V4H SBC) |
+| `enable_overlay_csi_j2_imx219` | Enable MIPI-CSI2 IMX219 camera on connector J2    | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi-j2-imx219.dtbo | Sparrow-Hawk (R-Car V4H SBC) |
+| `enable_overlay_csi_j1_imx708` | Enable MIPI-CSI2 IMX708 camera on connector J1    | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi-j1-imx708.dtbo | Sparrow-Hawk (R-Car V4H SBC) |
+| `enable_overlay_csi_j2_imx708` | Enable MIPI-CSI2 IMX708 camera on connector J2    | '1' or 'yes' | ${model_string}-${revision_major}.${revision_minor}-cru-csi-j2-imx708.dtbo | Sparrow-Hawk (R-Car V4H SBC) |
 ---
 
 ```
@@ -1180,6 +1265,10 @@ default settings:
     #enable_overlay_csi_ov5645=1
     #enable_overlay_csi22_ar1335=1
     #enable_overlay_csi23_ar1335=1
+    #enable_overlay_csi_j1_imx219=1
+    #enable_overlay_csi_j2_imx219=1
+    #enable_overlay_csi_j1_imx708=1
+    #enable_overlay_csi_j2_imx708=1
 ```
 (Note: Lines starting with # are commented out and not active.)
 
@@ -1379,14 +1468,15 @@ Audio capability is board-dependent. Some RZ boards provide an onboard audio cod
 
  **1. Board Capability Summary**
 
-| Board                   | Analog audio on board | Digital audio on header                     | HDMI Audio                                                  | Notes                                                                                             |
-| ----------------------- | --------------------- | ------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| RZ/G2L-SBC              | 3.5mm jack            | Not provided                                | Not supported                                               | If jack is TRRS, a TRRS headset or TRRS-to-dual-TRS Y-adapter may be required for microphone use. |
-| RZ/G2L-EVK & RZ/V2L-EVK | 3.5mm jack            | Not provided                                | Supported                                                   | If jack is TRRS, a TRRS headset or TRRS-to-dual-TRS Y-adapter may be required for microphone use. |
-| RS-G2L100               | Not supported         | Not supported                               | Supported                                                   | <div align="center">-</div>                                                                       |
-| RZ/V2H-EVK              | 3.5mm jack            | Not provided                                | Supported                                                   | If jack is TRRS, a TRRS headset or TRRS-to-dual-TRS Y-adapter may be required for microphone use. |
-| RZ/V2H-RDK              | Not provided          | I2S/PCM (SSI0 & SSI9) + I2C (codec control) | Supported (default). Disabled when codec overlay is enabled | External codec/breakout required for headphone/mic.                                               |
-| IMDT-V2H-SBC            | 3.5mm jack            | Not provided                                | Supported                                                   | If jack is TRRS, a TRRS headset or TRRS-to-dual-TRS Y-adapter may be required for microphone use. |
+| Board                        | Analog audio on board                  | Digital audio on header                     | HDMI Audio                                                  | Notes                                                                                             |
+| ---------------------------- | -------------------------------------- | ------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| RZ/G2L-SBC                   | 3.5mm jack                             | Not provided                                | Not supported                                               | If jack is TRRS, a TRRS headset or TRRS-to-dual-TRS Y-adapter may be required for microphone use. |
+| RZ/G2L-EVK & RZ/V2L-EVK      | 3.5mm jack                             | Not provided                                | Supported                                                   | If jack is TRRS, a TRRS headset or TRRS-to-dual-TRS Y-adapter may be required for microphone use. |
+| RS-G2L100                    | Not supported                          | Not supported                               | Supported                                                   | <div align="center">-</div>                                                                       |
+| RZ/V2H-EVK                   | 3.5mm jack                             | Not provided                                | Supported                                                   | If jack is TRRS, a TRRS headset or TRRS-to-dual-TRS Y-adapter may be required for microphone use. |
+| RZ/V2H-RDK                   | Not provided                           | I2S/PCM (SSI0 & SSI9) + I2C (codec control) | Supported (default). Disabled when codec overlay is enabled | External codec/breakout required for headphone/mic.                                               |
+| IMDT-V2H-SBC                 | 3.5mm jack                             | Not provided                                | Supported                                                   | If jack is TRRS, a TRRS headset or TRRS-to-dual-TRS Y-adapter may be required for microphone use. |
+| Sparrow-Hawk (R-Car V4H SBC) | 3.5mm jacks (CONN3 headset, CONN4 AUX) | Not provided                                | Not supported                                               | On-board DA7212 codec over MSIOF1; display output is DisplayPort/DSI only.                        |
 
 **2. Analog connection**  
 
@@ -1685,6 +1775,13 @@ The following cameras are supported based on the available drivers and device tr
 **Notes**
 - Ensure the GStreamer pipeline’s `width` and `height` match the resolution configured by `v4l2-init.sh`.
 - If an invalid resolution is provided, `v4l2-init.sh` falls back to `1280x720`.
+
+---
+
+##### Sparrow-Hawk (R-Car V4H SBC)
+
+- The **Raspberry Pi Camera V2 (IMX219)** and **V3 (IMX708)** are supported on MIPI CSI-2 connectors **J1** and **J2** through **libcamera** (`cam` and `libcamerasrc`), rather than `media-ctl` + `v4l2src`.
+- Enable the matching `enable_overlay_csi_j1_*` / `enable_overlay_csi_j2_*` flag in `uEnv.txt` and stream with `/home/root/v4l2-init.sh --camera imx219|imx708 --stream`; see section 4.4.3 for the full setup and usage.
 
 
 #### 4.1.7. Package Management
@@ -4313,6 +4410,18 @@ Use the DIP switch DSW1 to configure the boot mode:
 
 In this configuration, the board is placed in SCIF Download mode. This mode is used for programming the bootloader into the xSPI Flash, or the onboard eMMC, over USB Serial.
 
+#### 8.1.6. Sparrow-Hawk (R-Car V4H SBC)
+
+Use the DIP switch SW2 to configure the boot mode:
+
+| Switch | HSCIF Download Mode |
+| ------ | ------------------- |
+| SW2-1  | OFF                 |
+| SW2-2  | OFF                 |
+| SW2-3  | OFF                 |
+
+In this configuration, the board is placed in HSCIF download mode (921600 bps). This mode is used for loading the Flash Writer over the debug serial port and programming the bootloader into the serial flash; see section 3.3.2 for the flashing flow.
+
 ---
 
 ### 8.2. Boot Mode Reference (Non‑SCIF)
@@ -4397,6 +4506,17 @@ The IDMT-V2H-SBC also provide on-board DIP switches for boot mode and boot devic
 | ------------------ | ------ | ------ | ------ | -------------------------------------------------------------------------------------- |
 | xSPI Flash         | OFF    | ON     | ON     | bootROM attempts to load bootloader from xSPI Flash, if fails enter SCIF Download mode |
 | eMMC               | OFF    | OFF    | OFF    | bootROM attempts to load bootloader from eMMC, if fails enter SCIF Download mode       |
+
+#### 8.2.6. Sparrow-Hawk (R-Car V4H SBC)
+
+**Table — SW2: Boot Device Selection (Normal Boot)**
+
+| Boot Mode / Device | SW2-1 | SW2-2 | SW2-3 | Description                                               |
+| ------------------ | ----- | ----- | ----- | --------------------------------------------------------- |
+| Serial flash ROM   | ON    | ON    | ON    | Boot from the on-board serial flash ROM (QSPI) (default). |
+| HSCIF download     | OFF   | OFF   | OFF   | HSCIF download mode, 921600 bps (see section 8.1.6).      |
+
+Other combinations of SW2-1 to SW2-3 are not supported. SW2-4 to SW2-8 stay at their initial setting (OFF, ON, ON, ON, ON): SW2-4 (OFF) selects the Cortex-R52 as the master boot processor, and SW2-6 to SW2-8 select the JTAG function.
 
 ## 9. BSP Interface
 
