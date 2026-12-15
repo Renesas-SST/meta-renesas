@@ -6,7 +6,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 PCIE_FIRMWARE:rz-cmn = "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/rcar_gen4_pcie.bin;md5sum=293bdf19d8e16d3c4d8179e438db921b;name=rcargen4pcie"
-PCIE_FIRMWARE_LICENSE:rz-cmn = "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENSES/LICENCE.r8a779g_pcie_phy;name=rcargen4pcielic"
+PCIE_FIRMWARE_LICENSE:rz-cmn = "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENSES/LICENCE.r8a779g-pcie-phy;name=rcargen4pcielic"
 
 SRC_URI:append = " \
     file://ap1302_ar1335_single_fw.bin \
@@ -39,7 +39,7 @@ do_install:append:rz-cmn() {
     # R-Car Gen4 PCIe PHY firmware (Sparrow-Hawk/V4H companion SoC)
     install -d ${D}${nonarch_base_libdir}/firmware
     install -m 0644 ${UNPACKDIR}/rcar_gen4_pcie.bin ${D}${nonarch_base_libdir}/firmware/rcar_gen4_pcie.bin
-    install -m 0644 ${UNPACKDIR}/LICENCE.r8a779g_pcie_phy ${D}${nonarch_base_libdir}/firmware/LICENCE.r8a779g_pcie_phy
+    install -m 0644 ${UNPACKDIR}/LICENCE.r8a779g-pcie-phy ${D}${nonarch_base_libdir}/firmware/LICENCE.r8a779g-pcie-phy
 }
 
 # universal_flash.py's V4H flow flashes rcar_gen4_pcie.bin directly from
@@ -67,7 +67,7 @@ PACKAGES =+ "${PN}-ap1302 ${PN}-sdiouartiw416 ${PN}-rcar-gen4-pcie"
 
 FILES:${PN}-ap1302 = "${nonarch_base_libdir}/firmware/ap1302_ar1335_single_fw.bin"
 FILES:${PN}-sdiouartiw416 = "${nonarch_base_libdir}/firmware/nxp/sdiouartiw416_combo_v0.bin ${nonarch_base_libdir}/firmware/mrvl/sdiouartiw416_combo_v0.bin"
-FILES:${PN}-rcar-gen4-pcie:rz-cmn = "${nonarch_base_libdir}/firmware/rcar_gen4_pcie.bin ${nonarch_base_libdir}/firmware/LICENCE.r8a779g_pcie_phy"
+FILES:${PN}-rcar-gen4-pcie:rz-cmn = "${nonarch_base_libdir}/firmware/rcar_gen4_pcie.bin ${nonarch_base_libdir}/firmware/LICENCE.r8a779g-pcie-phy"
 ALLOW_EMPTY:${PN}-rcar-gen4-pcie = "1"
 
 # Adding Intel AX210 (M.2 Key-E WiFi/BT) firmware,
