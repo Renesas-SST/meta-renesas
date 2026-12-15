@@ -94,6 +94,12 @@ do_deploy() {
 
 addtask deploy after do_install
 
+# Force the package to be redeployed for each target. This is essential
+# to ensure the bl31 binary for sparrow-hawk is available in DEPLOYDIR, allowing it to be
+# installed into partition 1.
+# Without this, other targets may fail during the build process.
+do_deploy[nostamp] = "1"
+
 COMPATIBLE_MACHINE = "rz-cmn"
 
 #==============================================================================
@@ -102,13 +108,15 @@ COMPATIBLE_MACHINE = "rz-cmn"
 # (v2.14 release) and staged through /boot for the rootfs payload package.
 #==============================================================================
 SRC_URI:append:rz-cmn = " \
-    git://github.com/ARM-software/arm-trusted-firmware.git;name=sparrowhawk;branch=${SPARROWHAWK_BRANCH};protocol=https;destsuffix=git/sparrowhawk \
+    git://github.com/ARM-software/arm-trusted-firmware.git;name=sparrowhawk;nobranch=1;protocol=https;destsuffix=git/sparrowhawk \
     file://0001-rcar4-fix-opteed-runtime-setup-build.patch;patchdir=../sparrowhawk \
     file://0002-rcar4-register-opteed-pm-hooks-only-with-bl32.patch;patchdir=../sparrowhawk \
     file://0003-opteed-do-not-fail-setup-without-bl32.patch;patchdir=../sparrowhawk \
 "
-SPARROWHAWK_BRANCH = "master"
-SRCREV_sparrowhawk = "${AUTOREV}"
+# Pinned to the upstream TF-A master commit of 2026-10-21 12:40:50 UTC, the
+# last commit before the Sparrow-Hawk patches were written; patches 0001-0003
+# apply in series on this commit. Not a moving branch.
+SRCREV_sparrowhawk = "4e3983d589d006afc750d45e0ef538642cd001c0"
 SRCREV_FORMAT = "machine_sparrowhawk"
 
 SPARROWHAWK_S = "${WORKDIR}/git/sparrowhawk"
