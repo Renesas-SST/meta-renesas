@@ -60,6 +60,12 @@ IMAGE_INSTALL:append = " packagegroup-qt6 packagegroup-qt6-modules"
 # Add weston to rootfs
 CORE_IMAGE_BASE_INSTALL += "weston"
 
+# PowerVR GPU userspace (gles-user-module, pvr-libgbm, pvr-wayland-kms,
+# pvr-wayland-wsegl) in /usr/lib/pvr. The Ubuntu build copies these from this
+# rootfs (install_powervr_graphics.sh, install_pvr_userspace.sh). Without them
+# the V4H Ubuntu images have no GPU stack. core-image-weston ships the same set.
+IMAGE_INSTALL:append = " packagegroup-renesas-graphics"
+
 # Camera stack: libcamera with R-Car Gen4 ISP / rkisp1 pipelines.
 # Available since core-image-bsp.inc added these recipes but never
 # pulled them into the Ubuntu image.
