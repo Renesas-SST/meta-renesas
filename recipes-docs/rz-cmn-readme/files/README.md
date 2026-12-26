@@ -155,176 +155,258 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
 │   │   ├── renesas-quickboot-cli.env
 │   │   └── renesas-quickboot-wayland.env
 │   ├── Readme.md
-│   ├── src
-│   │   └── rz-cmn-srp
-│   │       ├── config.json
-│   │       ├── layer_override.json
-│   │       ├── files_to_add
-│   │       │   └── meta-rz-features
-│   │       │       ├── 0001-rzg2l-sbc-Bring-compat_alloc_user_space-back.patch
-│   │       │       └── 0004-rzg2l-sbc-Get-interrupt-number.patch
-│   │       ├── git_patch.json
-│   │       ├── jq-linux-amd64
-│   │       ├── patches
-│   │       │   ├── meta-rz-features
-│   │       │   │   └── 0001-support-codec-for-linux-6.10-and-yocto-styhead.patch
-│   │       │   ├── meta-summit-radio
-│   │       │   │   ├── 0001-rz-sbc-meta-summit-radio-Support-build-in-yocto-styh.patch
-│   │       │   │   └── 0002-rz-sbc-summit-radio-support-eSDK-build.patch
-│   │       │   └── poky
-│   │       │       └── 0001-uboot-config-Fix-devtool-modify.patch
-│   │       ├── README.md
-│   │       ├── rz_builder.sh
-│   │       └── ubuntu
-│   │           ├── config
-│   │           │   ├── common
-│   │           │   │   ├── hostapd.conf
-│   │           │   │   ├── hostapd.service
-│   │           │   │   ├── moal.conf
-│   │           │   │   └── resolved.conf
-│   │           │   ├── ubuntu_core
-│   │           │   │   ├── audio-init-core.sh
-│   │           │   │   ├── network_interfaces.conf
-│   │           │   │   └── NetworkManager.conf
-│   │           │   └── ubuntu_lxde
-│   │           │       ├── audio-init-lxde.sh
-│   │           │       ├── connman-gtk.desktop
-│   │           │       ├── force-display-xorg.sh
-│   │           │       ├── force-xorg-display.service
-│   │           │       ├── interfaces
-│   │           │       ├── lightdm.conf
-│   │           │       ├── NetworkManager.conf
-│   │           │       ├── panel
-│   │           │       ├── rsyslog
-│   │           │       ├── ttyS0.conf
-│   │           │       ├── v4l2-init.service
-│   │           │       └── v4l2-init.sh
-│   │           ├── config.ini
-│   │           ├── docs
-│   │           │   ├── ubuntu_core
-│   │           │   │   └── README.md
-│   │           │   └── ubuntu_lxde
-│   │           │       ├── Pictures
-│   │           │       │   ├── audacity.png
-│   │           │       │   ├── audio_settings.png
-│   │           │       │   ├── bluetooth_0.png
-│   │           │       │   ├── bluetooth_1.png
-│   │           │       │   ├── bluetooth_2.png
-│   │           │       │   ├── bluetooth_3.png
-│   │           │       │   ├── bluetooth_4.png
-│   │           │       │   ├── csi_0.png
-│   │           │       │   ├── csi_1.png
-│   │           │       │   ├── csi_2.png
-│   │           │       │   ├── eth_1.png
-│   │           │       │   ├── eth_2.png
-│   │           │       │   ├── eth_3.png
-│   │           │       │   ├── eth_4.png
-│   │           │       │   ├── eth_5.png
-│   │           │       │   ├── eth.png
-│   │           │       │   ├── save_audio_0.png
-│   │           │       │   ├── save_audio_1.png
-│   │           │       │   ├── save_audio_2.png
-│   │           │       │   ├── vlc_open_0.png
-│   │           │       │   ├── vlc_open_1.png
-│   │           │       │   ├── vlc_open_2.png
-│   │           │       │   ├── vlc.png
-│   │           │       │   ├── vlc_video_1.png
-│   │           │       │   ├── vlc_video.png
-│   │           │       │   ├── web_1.png
-│   │           │       │   ├── web_2.png
-│   │           │       │   ├── web_lxterm_htop.png
-│   │           │       │   ├── web.png
-│   │           │       │   └── wifi_0.png
-│   │           │       └── README.md
-│   │           ├── include
-│   │           │   ├── common
-│   │           │   │   ├── allow_empty_password.sh
-│   │           │   │   ├── create_wic.sh
-│   │           │   │   ├── install_gstreamer.sh
-│   │           │   │   ├── install_imdt_utils.sh
-│   │           │   │   ├── install_weston.sh
-│   │           │   │   ├── mount.sh
-│   │           │   │   ├── prepare_env_rootfs.sh
-│   │           │   │   ├── prepare_env.sh
-│   │           │   │   ├── prepare_ubuntu_base.sh
-│   │           │   │   ├── setup_conf.sh
-│   │           │   │   └── yocto_working.sh
-│   │           │   ├── ubuntu_core
-│   │           │   │   ├── prepare_conf.sh
-│   │           │   │   ├── prepare_env.sh
-│   │           │   │   └── prepare_rootfs.sh
-│   │           │   └── ubuntu_lxde
-│   │           │       ├── create_swap.sh
-│   │           │       ├── prepare_conf.sh
-│   │           │       └── prepare_rootfs_qt.sh
-│   │           ├── README.md
-│   │           ├── script
-│   │           │   ├── common
-│   │           │   │   ├── dpkg-install-lock-fix.sh
-│   │           │   │   ├── enable_ping.sh
-│   │           │   │   └── setup_dns_and_time.sh
-│   │           │   ├── ubuntu_core
-│   │           │   │   ├── apt_install_base.sh
-│   │           │   │   ├── link_to_leagcy_iptables.sh
-│   │           │   │   └── set_root_password.sh
-│   │           │   └── ubuntu_lxde
-│   │           │       ├── apt_audio_video.sh
-│   │           │       ├── apt_blueman.sh
-│   │           │       ├── apt_install_base.sh
-│   │           │       ├── apt_lxde_desktop.sh
-│   │           │       ├── apt_wifi_ble.sh
-│   │           │       ├── create_user.sh
-│   │           │       ├── enable_service.sh
-│   │           │       ├── set_root_password.sh
-│   │           │       ├── set_swap_enable.sh
-│   │           │       └── setup-set-permissions.sh
-│   │           └── setup_ubuntu_environment.sh
-│   └── tools
-│       ├── bin
-│       │   ├── linux
-│       │   │   ├── bpgen
-│       │   │   ├── fiptool
-│       │   │   ├── libcrypto.so.1.1
-│       │   │   ├── OPENSSL_LICENSE.txt
-│       │   │   └── Readme.md
-│       │   ├── Readme.md
-│       │   └── windows
-│       │       ├── bpgen.exe
-│       │       ├── fiptool.exe
-│       │       ├── GNU_BINUTILS_LICENSE.txt
-│       │       ├── libcrypto-3-x64.dll
-│       │       ├── libwinpthread-1.dll
-│       │       ├── LIBWINPTHREAD_LICENSE.txt
-│       │       ├── objcopy.exe
-│       │       ├── OPENSSL_LICENSE.txt
-│       │       └── Readme.md
-│       ├── bootloader_flasher
-│       │   ├── bootloader_flash.py
-│       │   └── README.md
-│       ├── config
-│       │   ├── boards_flash_config.toml
-│       │   └── README.md
-│       ├── firmware_compile
-│       │   ├── firmware_compile.py
-│       │   └── Readme.md
-│       ├── flash_images.json
-│       ├── README.md
-│       ├── requirements.txt
-│       ├── sd_creator
-│       │   ├── README.md
-│       │   ├── sd_flash.py
-│       │   └── tools
-│       │       ├── AdbWinApi.dll
-│       │       ├── AdbWinUsbApi.dll
-│       │       ├── fastboot.exe
-│       │       └── NOTICE.txt
-│       ├── uload_bootloader
-│       │   ├── README.md
-│       │   └── uload_bootloader_flash.py
-│       └── universal_flash.py
+│   ├── src
+│   │   └── rz-cmn-srp
+│   │       ├── config.json
+│   │       ├── files_to_add
+│   │       │   └── meta-rz-features
+│   │       │       ├── meta-rz-codecs
+│   │       │       │   ├── 0001-rzg2l-sbc-Bring-compat_alloc_user_space-back.patch
+│   │       │       │   ├── 0004-rzg2l-sbc-Get-interrupt-number.patch
+│   │       │       │   └── 0005-src-lkm-support-Linux-6.18-kernel-APIs.patch
+│   │       │       └── meta-rz-codecs-v2h
+│   │       │           ├── 0001-uvcs-v4.3.4.0-support-Linux-6.18-kernel-APIs.patch
+│   │       │           └── 0001-vspm-isu-support-RZV2H-at-run-time.patch
+│   │       ├── git_patch.json
+│   │       ├── jq-linux-amd64
+│   │       ├── layer_override.json
+│   │       ├── patches
+│   │       │   ├── meta-rz-features
+│   │       │   │   ├── meta-rz-codecs
+│   │       │   │   │   ├── 0001-support-codec-for-linux-6.10-and-yocto-styhead.patch
+│   │       │   │   │   └── 0002-kernel-module-uvcs-drv-update-following-the-kernel-6.patch
+│   │       │   │   └── meta-rz-codecs-v2h
+│   │       │   │       ├── 0001-meta-rz-codecs-v2h-adapt-the-RZ-V2H-SDK-layer-to-sty.patch
+│   │       │   │       ├── 0002-meta-rz-codecs-v2h-install-the-RZ-V2H-codec-stack-in.patch
+│   │       │   │       ├── 0003-meta-rz-codecs-v2h-select-the-codec-stack-at-boot-ke.patch
+│   │       │   │       └── 0004-meta-rz-codecs-v2h-add-RZ-V2H-ISU-support-to-the-sha.patch
+│   │       │   ├── meta-summit-radio
+│   │       │   │   ├── 0001-rz-sbc-meta-summit-radio-Support-build-in-yocto-styh.patch
+│   │       │   │   └── 0002-rz-sbc-summit-radio-support-eSDK-build.patch
+│   │       │   └── poky
+│   │       │       └── 0001-uboot-config-Fix-devtool-modify.patch
+│   │       ├── README.md
+│   │       ├── rz_builder.sh
+│   │       └── ubuntu
+│   │           ├── config
+│   │           │   ├── common
+│   │           │   │   ├── hostapd.conf
+│   │           │   │   ├── hostapd.service
+│   │           │   │   ├── moal.conf
+│   │           │   │   ├── network_interfaces.conf
+│   │           │   │   ├── NetworkManager.conf
+│   │           │   │   └── resolved.conf
+│   │           │   ├── ubuntu_core
+│   │           │   │   └── audio-init-core.sh
+│   │           │   ├── ubuntu_gnome
+│   │           │   │   └── audio-init-gnome.sh
+│   │           │   └── ubuntu_lxde
+│   │           │       ├── audio-init-lxde.sh
+│   │           │       ├── connman-gtk.desktop
+│   │           │       ├── force-display-xorg.sh
+│   │           │       ├── force-xorg-display.service
+│   │           │       ├── interfaces
+│   │           │       ├── lightdm.conf
+│   │           │       ├── panel
+│   │           │       ├── rsyslog
+│   │           │       ├── ttyS0.conf
+│   │           │       ├── v4l2-init.service
+│   │           │       └── v4l2-init.sh
+│   │           ├── config.ini
+│   │           ├── docs
+│   │           │   ├── ubuntu_core
+│   │           │   │   └── README.md
+│   │           │   ├── ubuntu_gnome
+│   │           │   │   └── README.md
+│   │           │   └── ubuntu_lxde
+│   │           │       ├── Pictures
+│   │           │       │   ├── audacity.png
+│   │           │       │   ├── audio_settings.png
+│   │           │       │   ├── bluetooth_0.png
+│   │           │       │   ├── bluetooth_1.png
+│   │           │       │   ├── bluetooth_2.png
+│   │           │       │   ├── bluetooth_3.png
+│   │           │       │   ├── bluetooth_4.png
+│   │           │       │   ├── csi_0.png
+│   │           │       │   ├── csi_1.png
+│   │           │       │   ├── csi_2.png
+│   │           │       │   ├── eth_1.png
+│   │           │       │   ├── eth_2.png
+│   │           │       │   ├── eth_3.png
+│   │           │       │   ├── eth_4.png
+│   │           │       │   ├── eth_5.png
+│   │           │       │   ├── eth.png
+│   │           │       │   ├── save_audio_0.png
+│   │           │       │   ├── save_audio_1.png
+│   │           │       │   ├── save_audio_2.png
+│   │           │       │   ├── vlc_open_0.png
+│   │           │       │   ├── vlc_open_1.png
+│   │           │       │   ├── vlc_open_2.png
+│   │           │       │   ├── vlc.png
+│   │           │       │   ├── vlc_video_1.png
+│   │           │       │   ├── vlc_video.png
+│   │           │       │   ├── web_1.png
+│   │           │       │   ├── web_2.png
+│   │           │       │   ├── web_lxterm_htop.png
+│   │           │       │   ├── web.png
+│   │           │       │   └── wifi_0.png
+│   │           │       └── README.md
+│   │           ├── files_to_add
+│   │           │   ├── pvr
+│   │           │   │   ├── etc
+│   │           │   │   │   └── udev
+│   │           │   │   │       └── rules.d
+│   │           │   │   │           └── 70-dma-heap.rules
+│   │           │   │   └── usr
+│   │           │   │       ├── bin
+│   │           │   │       │   └── pvr-run
+│   │           │   │       └── lib
+│   │           │   │           └── aarch64-linux-gnu
+│   │           │   │               └── pvr
+│   │           │   │                   ├── libpvrWAYLAND_WSEGL.so.3.1.1
+│   │           │   │                   └── WSEGL_LICENSE.txt
+│   │           │   └── pvr-gnome
+│   │           │       ├── etc
+│   │           │       │   ├── chromium.d
+│   │           │       │   │   └── powervr-gpu
+│   │           │       │   └── modprobe.d
+│   │           │       │       └── pvrsrvkm-options.conf
+│   │           │       └── usr
+│   │           │           ├── lib
+│   │           │           │   ├── aarch64-linux-gnu
+│   │           │           │   │   └── pvr
+│   │           │           │   │       ├── libpvr-gnome-shim.so
+│   │           │           │   │       ├── librviz-nomsaa.so
+│   │           │           │   │       └── LICENSE_NOTICE.txt
+│   │           │           │   └── systemd
+│   │           │           │       └── user-environment-generators
+│   │           │           │           └── 90-pvr-gpu-env
+│   │           │           └── share
+│   │           │               └── pvr-gnome
+│   │           │                   ├── cheese-wrapper
+│   │           │                   ├── foxglove-wrapper
+│   │           │                   ├── gnome-shell-wrapper
+│   │           │                   ├── print-renderer-wrapper
+│   │           │                   ├── pvr-egl-wrapper
+│   │           │                   ├── rviz2-wrapper
+│   │           │                   └── Xwayland-wrapper
+│   │           ├── include
+│   │           │   ├── common
+│   │           │   │   ├── allow_empty_password.sh
+│   │           │   │   ├── create_wic.sh
+│   │           │   │   ├── install_gstreamer.sh
+│   │           │   │   ├── install_imdt_utils.sh
+│   │           │   │   ├── install_libcamera.sh
+│   │           │   │   ├── install_libpisp.sh
+│   │           │   │   ├── install_powervr_graphics.sh
+│   │           │   │   ├── install_qos_userspace.sh
+│   │           │   │   ├── install_renesas_library.sh
+│   │           │   │   ├── install_v4h_pcie_firmware.sh
+│   │           │   │   ├── install_weston.sh
+│   │           │   │   ├── mount.sh
+│   │           │   │   ├── prepare_env_rootfs.sh
+│   │           │   │   ├── prepare_env.sh
+│   │           │   │   ├── prepare_ubuntu_base.sh
+│   │           │   │   ├── setup_conf.sh
+│   │           │   │   ├── setup_libdrm_pvr.sh
+│   │           │   │   ├── setup_wayland_pvr.sh
+│   │           │   │   └── yocto_working.sh
+│   │           │   ├── ubuntu_core
+│   │           │   │   ├── prepare_conf.sh
+│   │           │   │   ├── prepare_env.sh
+│   │           │   │   └── prepare_rootfs.sh
+│   │           │   ├── ubuntu_gnome
+│   │           │   │   ├── install_gnome_pvr.sh
+│   │           │   │   ├── prepare_conf.sh
+│   │           │   │   ├── prepare_env.sh
+│   │           │   │   └── prepare_rootfs.sh
+│   │           │   └── ubuntu_lxde
+│   │           │       ├── create_swap.sh
+│   │           │       ├── prepare_conf.sh
+│   │           │       └── prepare_rootfs_qt.sh
+│   │           ├── README.md
+│   │           ├── script
+│   │           │   ├── common
+│   │           │   │   ├── apt_common_install.sh
+│   │           │   │   ├── dpkg-install-lock-fix.sh
+│   │           │   │   ├── enable_ping.sh
+│   │           │   │   ├── install_graphics_v4h.sh
+│   │           │   │   ├── install-opencva.sh
+│   │           │   │   └── setup_dns_and_time.sh
+│   │           │   ├── ubuntu_core
+│   │           │   │   ├── apt_install_base.sh
+│   │           │   │   ├── link_to_leagcy_iptables.sh
+│   │           │   │   └── set_root_password.sh
+│   │           │   ├── ubuntu_gnome
+│   │           │   │   ├── apt_install_base.sh
+│   │           │   │   ├── link_to_leagcy_iptables.sh
+│   │           │   │   ├── set_root_password.sh
+│   │           │   │   └── setup_gnome_pvr_chroot.sh
+│   │           │   └── ubuntu_lxde
+│   │           │       ├── apt_audio_video.sh
+│   │           │       ├── apt_blueman.sh
+│   │           │       ├── apt_install_base.sh
+│   │           │       ├── apt_lxde_desktop.sh
+│   │           │       ├── apt_wifi_ble.sh
+│   │           │       ├── create_user.sh
+│   │           │       ├── enable_service.sh
+│   │           │       ├── set_root_password.sh
+│   │           │       ├── set_swap_enable.sh
+│   │           │       └── setup-set-permissions.sh
+│   │           └── setup_ubuntu_environment.sh 
+│   └── tools
+│       ├── bin
+│       │   ├── linux
+│       │   │   ├── bpgen
+│       │   │   ├── fiptool
+│       │   │   ├── libcrypto.so.3
+│       │   │   ├── OPENSSL_LICENSE.txt
+│       │   │   └── Readme.md
+│       │   ├── Readme.md
+│       │   └── windows
+│       │       ├── bpgen.exe
+│       │       ├── fiptool.exe
+│       │       ├── GNU_BINUTILS_LICENSE.txt
+│       │       ├── libcrypto-3-x64.dll
+│       │       ├── libwinpthread-1.dll
+│       │       ├── LIBWINPTHREAD_LICENSE.txt
+│       │       ├── mkimage.exe
+│       │       ├── msys-2.0.dll
+│       │       ├── msys-crypto-3.dll
+│       │       ├── msys-ssl-3.dll
+│       │       ├── objcopy.exe
+│       │       ├── OPENSSL_LICENSE.txt
+│       │       └── Readme.md
+│       ├── bootloader_flasher
+│       │   ├── bootloader_flash.py
+│       │   ├── README.md
+│       │   └── tools
+│       │       ├── Copying.txt
+│       │       └── dd.exe
+│       ├── config
+│       │   ├── boards_flash_config.toml
+│       │   └── README.md
+│       ├── firmware_compile
+│       │   ├── firmware_compile.py
+│       │   └── Readme.md
+│       ├── flash_images.json
+│       ├── README.md
+│       ├── requirements.txt
+│       ├── sd_creator
+│       │   ├── README.md
+│       │   ├── sd_flash.py
+│       │   └── tools
+│       │       ├── AdbWinApi.dll
+│       │       ├── AdbWinUsbApi.dll
+│       │       ├── fastboot.exe
+│       │       └── NOTICE.txt
+│       ├── uload_bootloader
+│       │   ├── README.md
+│       │   └── uload_bootloader_flash.py
+│       └── universal_flash.py 
 ├── license
 │   └── Disclaimer051.pdf
-├── <code>-rz-cmn-srp-um-quick-start-guide.pdf
+├── <code>-rz-cmn-srp-um-quick-start-guide.pdf 
 ├── <code>-rz-cmn-srp-um.pdf
 ├── README.md
 ├── RZ_System_Release_Package_Evaluation_license.pdf
@@ -349,7 +431,7 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
     │   │   ├── dtbs
     │   │   │   ├── overlays
     │   │   │   │   ├── Readme.md
-    │   │   │   │   └── <board-name>-<rev-major>.<rev-minor>-<feature>.dtbo
+    │   │   │   │   └── <board-name>-<rev.major>.<rev.minor>-<feature>.dtbo
     │   │   │   ├── <board-name>--<kernel-version>-rz-cmn-<timestamp>.dtbo
     │   │   │   ├── <board-name>.dtb -> <board-name>--<kernel-version>-rz-cmn-<timestamp>.dtbo
     │   │   │   └── Readme.md
@@ -361,8 +443,6 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
     │   ├── renesas-core-image-weston.wic
     │   ├── renesas-quickboot-cli.wic
     │   ├── renesas-quickboot-wayland.wic
-    │   ├── ubuntu-core-image.wic.gz
-    │   ├── ubuntu-lxde-image.wic.gz
     │   ├── rootfs
     │   │   ├── core-image-bsp.tar.bz2
     │   │   ├── core-image-minimal.tar.bz2
@@ -371,9 +451,7 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
     │   │   ├── renesas-core-image-cli.tar.bz2
     │   │   ├── renesas-core-image-weston.tar.bz2
     │   │   ├── renesas-quickboot-cli.tar.bz2
-    │   │   ├── renesas-quickboot-wayland.tar.bz2
-    │   │   ├── ubuntu-lxde-image.tar.bz2
-    │   │   └── ubuntu-core-image.tar.bz2
+    │   │   └── renesas-quickboot-wayland.tar.bz2
     │   ├── <board>-<version>-platform-settings.bin
     │   ├── <board>-<version>-platform-settings.srec
     │   └── u-boot
@@ -381,6 +459,7 @@ renesas@builder-pc:~/renesas/rz-cmn-srp/yocto_rzcmn_board/build/tmp/deploy/image
     │       │   ├── Readme.md
     │       │   └── <board-name>.dtb
     │       ├── Readme.md
+    │   │   ├── sa0.bin
     │       └── u-boot-nodtb-rz-cmn.bin
     └── Readme.md
 ```
@@ -1687,6 +1766,47 @@ root@rz-cmn:~# gst-launch-1.0 playbin uri=file:///home/root/videos/renesas-bigid
 ```
 
 This will start an MP4 video and display it on the screen.
+
+#### 4.1.5.1. Hardware H.264 and H.265 Encode and Decode on RZ/V2H
+
+The RZ/V2H video codec is used through the OpenMAX GStreamer elements `omxh264enc`, `omxh265enc`, `omxh264dec` and `omxh265dec`. Use `NV12` as the raw format going into the encoder.
+
+> **Known limitation: use NV12, not I420, as encoder input.** The RZ/V2H hardware video encoder does not support the planar `I420` format. With `I420` the encoded output has green and magenta bands. The same pipeline with `NV12` has correct colours.
+
+Check the available video devices first:
+
+```
+root@rz-cmn:~# ls /dev/video*
+```
+
+**Encode a test pattern to MP4 (H.264, 1080p, 60 frames):**
+
+```
+root@rz-cmn:~# gst-launch-1.0 videotestsrc num-buffers=60 ! queue ! capsfilter caps="video/x-raw,format=NV12,width=1920,height=1080" ! videoconvert ! omxh264enc control-rate=1 target-bitrate=5000000 ! h264parse ! qtmux ! filesink location=/home/root/output.mp4
+```
+
+**Encode a test pattern to MP4 (H.265, 1080p, 60 frames):**
+
+```
+root@rz-cmn:~# gst-launch-1.0 videotestsrc num-buffers=60 ! queue ! capsfilter caps="video/x-raw,format=NV12,width=1920,height=1080" ! videoconvert ! omxh265enc control-rate=1 target-bitrate=5000000 ! h265parse ! qtmux ! filesink location=/home/root/output_h265.mp4
+```
+
+**Decode an MP4 and display it (needs Weston running):**
+
+```
+root@rz-cmn:~# gst-launch-1.0 filesrc location=/home/root/output.mp4 ! qtdemux ! h264parse ! omxh264dec ! waylandsink
+root@rz-cmn:~# gst-launch-1.0 filesrc location=/home/root/output_h265.mp4 ! qtdemux ! h265parse ! omxh265dec ! waylandsink
+```
+
+**Capture a USB camera (MJPEG) and encode to H.264.** Replace `/dev/video1` with the device found above:
+
+```
+root@rz-cmn:~# gst-launch-1.0 v4l2src device=/dev/video1 ! image/jpeg,width=640,height=480,framerate=30/1 ! jpegdec ! videoconvert ! video/x-raw,format=NV12 ! omxh264enc target-bitrate=2000000 control-rate=variable b-frames=0 periodicity-idr=3 ! h264parse ! qtmux ! filesink location=/home/root/camera.mp4
+```
+
+If a GStreamer element is reported as missing, `gst-inspect-1.0 <element>` shows whether the image includes it.
+
+> **Status:** the timings (about 1.0 s to encode 60 frames at 1080p and about 4.2 s to decode and display them, reported on an IM-DT board) and the NV12 result were reported by colleagues on RZ/V2H boards. They have not yet been run on the IMDT V2H SBC in this repository.
 
 #### 4.1.6. MIPI CSI-2 Cameras
 
@@ -3405,6 +3525,48 @@ localhost.example.com
 
 root@localhost:/home/root#
 ```
+
+#### 4.3.3. Accessing Supported Features in Ubuntu GNOME
+Ubuntu GNOME provides a full GNOME desktop environment running on Wayland with hardware-accelerated graphics. It is intended for desktop-oriented evaluation, GUI application development, demonstrations, and visualization workloads.
+
+To build the Ubuntu GNOME image:
+
+```bash
+IMAGE=ubuntu-gnome ./rz_builder.sh build
+```
+
+Ubuntu GNOME uses runtime GPU detection to select the appropriate graphics driver stack (PowerVR or Mesa Panfrost) depending on the board hardware. A single rootfs image works across all supported boards.
+
+##### 4.3.3.1. Graphics Performance by Board
+
+The following table summarizes measured `glmark2-es2-wayland` scores under standard test conditions (GNOME Wayland session, 1920x1080 HDMI, idle desktop).
+
+| Board | GPU / Driver | glmark2 Score | Notes |
+|-------|-------------|---------------|-------|
+| rcar-v4h-sbc | PowerVR GSX | ~800 | Highest measured graphics performance |
+| imdt-v2h-sbc | Mali G31 (Mesa Panfrost) | ~275 | Usable GNOME desktop performance |
+| rzv2h-evk | Mali G31 (Mesa Panfrost) | ~275 | Usable GNOME desktop performance |
+| rzv2h-rdk | Mali G31 (Mesa Panfrost) | ~275 | Similar to RZ/V2H EVK |
+| rzg2l-100 | Mali G31 (Mesa Panfrost) | ~67 | Functional but constrained |
+| rzg2l-evk | Mali G31 (Mesa Panfrost) | ~67 | Functional but constrained |
+| rzv2l-evk | Mali G31 (Mesa Panfrost) | ~67 | Functional but constrained |
+| rzg2l-sbc | Mali G31 (Mesa Panfrost) | ~55 | Swap recommended |
+
+##### 4.3.3.2. Image Selection Matrix
+
+| Board | Ubuntu GNOME | Ubuntu LXDE | Ubuntu Core |
+|-------|-------------|-------------|-------------|
+| rcar-v4h-sbc | Recommended | Suitable lighter alternative | Suitable for headless inference and service workloads |
+| imdt-v2h-sbc | Recommended | Suitable lighter alternative | Suitable for headless workloads |
+| rzv2h-evk | Recommended | Suitable lighter alternative | Suitable for headless workloads |
+| rzv2h-rdk | Recommended | Suitable lighter alternative | Suitable for headless workloads |
+| rzg2l-100 | Usable with limitations | Recommended for desktop use | Recommended for headless or production-focused use |
+| rzg2l-evk | Usable with limitations | Recommended for desktop use | Recommended for headless or production-focused use |
+| rzv2l-evk | Usable with limitations | Recommended for desktop use | Recommended for headless or production-focused use |
+| rzg2l-sbc | Usable with limitations; swap recommended | Recommended for desktop use | Recommended for headless or production-focused use |
+
+For detailed information including swap configuration and decision guidance, refer to the [Ubuntu GNOME documentation](https://github.com/Renesas-SST/rz-build-scripts/blob/styhead/rz-cmn/rz-cmn-srp/ubuntu/docs/ubuntu_gnome/README.md).
+
 ### 4.4. Sparrow-Hawk (R-Car V4H SBC) Yocto Features
 
 The Sparrow-Hawk is a single-board computer based on the Renesas R-Car V4H SoC (R8A779G3), made by Retronix. This section describes the hardware of the board and how to use the interfaces that are tested on the Yocto images. Interfaces that are not described here are not tested in this release. Board page: [Sparrow Hawk](https://rcar-community.github.io/Sparrow-Hawk/index.html).
